@@ -1,6 +1,5 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Activity } from "lucide-react";
-import { clearSession, getSession } from "@/lib/api";
 const links = [
   { to: "/", label: "Home" },
   { to: "/upload", label: "Upload" },
@@ -9,9 +8,7 @@ const links = [
   { to: "/biomarkers", label: "Biomarkers" },
 ];
 export function Header() {
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const session = getSession();
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -42,26 +39,6 @@ export function Header() {
             );
           })}
         </nav>
-
-        {session ? (
-          <button
-            type="button"
-            onClick={() => {
-              clearSession();
-              navigate({ to: "/login" });
-            }}
-            className="inline-flex rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
-          >
-            Sign Out
-          </button>
-        ) : (
-          <Link
-            to="/login"
-            className="inline-flex rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
-          >
-            Login
-          </Link>
-        )}
       </div>
 
       {/* Mobile nav */}
