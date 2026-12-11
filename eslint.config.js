@@ -6,7 +6,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import reactPlugin from "eslint-plugin-react";
 
 export default [
-  { ignores: ["dist", ".output", ".vinxi", ".uv-python", ".uv-cache", "node_modules"] },
+  { ignores: ["dist", "android", ".output", ".vinxi", ".uv-python", ".uv-cache", "node_modules"] },
   {
     files: ["src/**/*.{js,jsx}"],
     languageOptions: {

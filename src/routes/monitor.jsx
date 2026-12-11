@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   Activity,
   Heart,
@@ -12,10 +12,7 @@ import {
   Play,
   Pause,
   RotateCcw,
-  Sparkles,
-  CheckCircle,
   Stethoscope,
-  Info,
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -151,26 +148,12 @@ function LiveMonitorPage() {
     PATIENT_PROFILES.find((p) => p.id === selectedBed) ?? PATIENT_PROFILES[1];
 
   const [currentVitals, setCurrentVitals] = useState(activeProfile.initialVitals);
-  const [checklist, setChecklist] = useState({
-    lactateMeasured: false,
-    bloodCulturesDrawn: false,
-    antibioticsGiven: false,
-    fluidsStarted: false,
-    vasopressorReady: false,
-  });
 
   // Reset vitals when patient changes
   useEffect(() => {
     setCurrentVitals(activeProfile.initialVitals);
     setTick(0);
-    setChecklist({
-      lactateMeasured: false,
-      bloodCulturesDrawn: false,
-      antibioticsGiven: false,
-      fluidsStarted: false,
-      vasopressorReady: false,
-    });
-  }, [selectedBed]);
+  }, [selectedBed, activeProfile.initialVitals]);
 
   // Telemetry streaming tick
   useEffect(() => {
@@ -367,7 +350,7 @@ function LiveMonitorPage() {
                 </span>
                 <div>
                   <h2 className="text-sm font-bold text-red-200">
-                    CRITICAL SEPSIS ALERT — Surviving Sepsis 1-Hour Protocol Triggered
+                    CRITICAL SEPSIS ALERT — High Risk of Septic Shock Detected
                   </h2>
                   <p className="text-xs text-red-300/80">
                     Shock Index: {shockIndex} · Projected decompensation window: ~{decompMinutes} mins.
@@ -635,84 +618,6 @@ function LiveMonitorPage() {
                       </li>
                     ))}
                   </ul>
-                </div>
-              </div>
-
-              {/* Surviving Sepsis Campaign 1-Hour Protocol Checklist */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                    Surviving Sepsis 1-Hour Bundle
-                  </h3>
-                  <span className="text-[10px] text-slate-500">Clinical Protocol</span>
-                </div>
-
-                <div className="mt-4 space-y-2.5 text-xs">
-                  <label className="flex items-center gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={checklist.lactateMeasured}
-                      onChange={(e) =>
-                        setChecklist({ ...checklist, lactateMeasured: e.target.checked })
-                      }
-                      className="rounded border-slate-700 bg-slate-950 text-primary focus:ring-0"
-                    />
-                    <span className={checklist.lactateMeasured ? "line-through text-slate-500" : "text-slate-300"}>
-                      1. Measure initial blood lactate level
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={checklist.bloodCulturesDrawn}
-                      onChange={(e) =>
-                        setChecklist({ ...checklist, bloodCulturesDrawn: e.target.checked })
-                      }
-                      className="rounded border-slate-700 bg-slate-950 text-primary focus:ring-0"
-                    />
-                    <span className={checklist.bloodCulturesDrawn ? "line-through text-slate-500" : "text-slate-300"}>
-                      2. Blood cultures prior to antimicrobial therapy
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={checklist.antibioticsGiven}
-                      onChange={(e) =>
-                        setChecklist({ ...checklist, antibioticsGiven: e.target.checked })
-                      }
-                      className="rounded border-slate-700 bg-slate-950 text-primary focus:ring-0"
-                    />
-                    <span className={checklist.antibioticsGiven ? "line-through text-slate-500" : "text-slate-300"}>
-                      3. Administer broad-spectrum IV antimicrobials
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={checklist.fluidsStarted}
-                      onChange={(e) =>
-                        setChecklist({ ...checklist, fluidsStarted: e.target.checked })
-                      }
-                      className="rounded border-slate-700 bg-slate-950 text-primary focus:ring-0"
-                    />
-                    <span className={checklist.fluidsStarted ? "line-through text-slate-500" : "text-slate-300"}>
-                      4. 30 mL/kg IV crystalloid fluid for MAP &lt; 65
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={checklist.vasopressorReady}
-                      onChange={(e) =>
-                        setChecklist({ ...checklist, vasopressorReady: e.target.checked })
-                      }
-                      className="rounded border-slate-700 bg-slate-950 text-primary focus:ring-0"
-                    />
-                    <span className={checklist.vasopressorReady ? "line-through text-slate-500" : "text-slate-300"}>
-                      5. Norepinephrine infusion if refractory
-                    </span>
-                  </label>
                 </div>
               </div>
             </div>

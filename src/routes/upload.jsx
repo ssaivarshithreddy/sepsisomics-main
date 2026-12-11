@@ -9,13 +9,13 @@ import {
   CheckCircle2,
   Sparkles,
   Database,
-  ShieldAlert,
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { savePredictions } from "@/lib/results-store";
 import { BIOMARKERS } from "@/lib/sepsis-model";
 import { PHYSIONET_SEPSIS_COHORT, MIMIC_IV_COHORT, cohortToCsv } from "@/lib/benchmark-data";
+import { downloadTextFile } from "@/lib/download";
 
 export const Route = createFileRoute("/upload")({
   head: () => ({
@@ -32,12 +32,17 @@ export const Route = createFileRoute("/upload")({
 
 function buildSampleCsv() {
   const headers = ["patient_id", ...BIOMARKERS.map((b) => b.key)];
-  return [headers.join(",")].join("\n");
+  const sampleRow = [
+    "SAMPLE-001",
+    ...BIOMARKERS.map((b) => Number(((b.normalRange[0] + b.normalRange[1]) / 2).toFixed(2))),
+  ];
+  return [headers.join(","), sampleRow.join(",")].join("\n");
 }
 
 function UploadPage() {
   const navigate = useNavigate();
   const [error, setError] = useState(null);
+  const [statusMessage, setStatusMessage] = useState(null);
   const [parsing, setParsing] = useState(false);
   const [filename, setFilename] = useState(null);
   const [dragOver, setDragOver] = useState(false);
@@ -62,23 +67,26 @@ function UploadPage() {
   const handleBenchmarkLoad = (cohort, name) => {
     setFilename(name);
     setError(null);
+    setStatusMessage(null);
     void processRecords(cohort);
   };
 
-  const downloadPhysioNetCsv = () => {
-    const csvContent = cohortToCsv(PHYSIONET_SEPSIS_COHORT);
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "physionet-2019-sepsis-benchmark.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+  const downloadPhysioNetCsv = async () => {
+    setError(null);
+    setStatusMessage(null);
+    try {
+      const csvContent = cohortToCsv(PHYSIONET_SEPSIS_COHORT);
+      const res = await downloadTextFile("physionet-2019-sepsis-benchmark.csv", csvContent);
+      setStatusMessage(res.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to download PhysioNet CSV.");
+    }
   };
 
   const handleFile = (file) => {
     setFilename(file.name);
     setError(null);
+    setStatusMessage(null);
     setParsing(true);
     Papa.parse(file, {
       header: true,
@@ -99,14 +107,15 @@ function UploadPage() {
     });
   };
 
-  const downloadSample = () => {
-    const blob = new Blob([buildSampleCsv()], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "sepsiomics-sample.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+  const downloadSample = async () => {
+    setError(null);
+    setStatusMessage(null);
+    try {
+      const res = await downloadTextFile("sepsiomics-sample.csv", buildSampleCsv());
+      setStatusMessage(res.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to download template CSV.");
+    }
   };
 
   return (
@@ -204,7 +213,7 @@ function UploadPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,text/csv"
+              accept=".csv,text/csv,text/plain,application/vnd.ms-excel"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -213,12 +222,14 @@ function UploadPage() {
             />
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
+                type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
                 <FileSpreadsheet className="h-4 w-4" /> Choose file
               </button>
               <button
+                type="button"
                 onClick={downloadSample}
                 className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
               >
@@ -230,6 +241,11 @@ function UploadPage() {
               <p className="mt-4 inline-flex items-center gap-2 text-xs text-muted-foreground">
                 <CheckCircle2 className="h-3.5 w-3.5 text-success" /> {filename}{" "}
                 {parsing && "· processing…"}
+              </p>
+            )}
+            {statusMessage && !error && (
+              <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" /> {statusMessage}
               </p>
             )}
             {error && (

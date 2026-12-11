@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Activity } from "lucide-react";
 import { clearSession, getSession } from "@/lib/api";
 const links = [
@@ -9,6 +9,7 @@ const links = [
   { to: "/biomarkers", label: "Biomarkers" },
 ];
 export function Header() {
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const session = getSession();
   return (
@@ -44,18 +45,19 @@ export function Header() {
 
         {session ? (
           <button
+            type="button"
             onClick={() => {
               clearSession();
-              window.location.href = "/login";
+              navigate({ to: "/login" });
             }}
-            className="hidden rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 sm:inline-flex"
+            className="inline-flex rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
           >
             Sign Out
           </button>
         ) : (
           <Link
             to="/login"
-            className="hidden rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 sm:inline-flex"
+            className="inline-flex rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
           >
             Login
           </Link>

@@ -33,6 +33,7 @@ import { Header } from "@/components/Header";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { getPredictions, clearPredictions, savePredictions } from "@/lib/results-store";
 import { PHYSIONET_SEPSIS_COHORT } from "@/lib/benchmark-data";
+import { downloadTextFile } from "@/lib/download";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
@@ -218,7 +219,7 @@ function ResultsPage() {
     printWindow.document.close();
   };
 
-  const downloadReport = () => {
+  const downloadReport = async () => {
     if (!selected) return;
     const r = selected.result;
     const lines = [
@@ -242,13 +243,15 @@ function ResultsPage() {
       "",
       "Disclaimer: Clinical decision support foundation, not for clinical use.",
     ];
-    const blob = new Blob([lines.join("\n")], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `sepsiomics-${selected.patientId}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      await downloadTextFile(
+        `sepsiomics-${selected.patientId}.txt`,
+        lines.join("\n"),
+        "text/plain;charset=utf-8",
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to download report.");
+    }
   };
 
   if (loading) {
