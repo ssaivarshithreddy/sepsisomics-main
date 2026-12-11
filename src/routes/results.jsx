@@ -21,12 +21,7 @@ import {
   FileX,
   Printer,
   Sparkles,
-  CheckCircle2,
   AlertOctagon,
-  Clock,
-  Stethoscope,
-  CheckSquare,
-  Square,
   HeartPulse,
 } from "lucide-react";
 import { Header } from "@/components/Header";
@@ -56,17 +51,6 @@ function ResultsPage() {
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [checklist, setChecklist] = useState({
-    lactate: false,
-    cultures: false,
-    antibiotics: false,
-    fluids: false,
-    vasopressors: false,
-  });
-
-  const toggleCheck = (key) => {
-    setChecklist((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
 
   useEffect(() => {
     getPredictions()
@@ -173,15 +157,6 @@ function ResultsPage() {
           <div class="traffic-card">
             <div class="traffic-title">${badgeTitle} (${(r.probability * 100).toFixed(0)}% Probability)</div>
             <div class="traffic-desc">${r.summary}</div>
-          </div>
-
-          <div class="checklist">
-            <div class="checklist-title">Surviving Sepsis 1-Hour Care Bundle:</div>
-            <div class="item"><span>[  ]</span> 1. Measure blood lactate level to assess tissue hypoperfusion</div>
-            <div class="item"><span>[  ]</span> 2. Obtain 2 blood culture sets prior to antimicrobial therapy</div>
-            <div class="item"><span>[  ]</span> 3. Administer broad-spectrum IV antibiotics within 60 mins</div>
-            <div class="item"><span>[  ]</span> 4. Rapid administration of 30 mL/kg crystalloid fluid for hypotension</div>
-            <div class="item"><span>[  ]</span> 5. Apply vasopressors (Norepinephrine) if MAP &lt; 65 mmHg persists</div>
           </div>
 
           <h3 style="margin-top: 20px; margin-bottom: 6px; font-size: 13px;">Top Contributing Multi-Omics Biomarkers:</h3>
@@ -556,72 +531,6 @@ function ResultsPage() {
                         Acuity: <strong>{r.severity}</strong>
                       </div>
                     </div>
-                  </div>
-                </div>
-
-                {/* 1-Hour Care Bundle Checklist */}
-                <div className="mt-6 border-t border-border/60 pt-5">
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
-                      <Stethoscope className="h-4 w-4 text-primary" />
-                      1-Hour Bedside Action Checklist (Surviving Sepsis Campaign):
-                    </div>
-                    <span className="text-[11px] text-muted-foreground">
-                      Interactive Protocol
-                    </span>
-                  </div>
-
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {[
-                      {
-                        key: "lactate",
-                        step: "1. Measure Blood Lactate",
-                        desc: "Check tissue hypoperfusion (Re-measure if > 2.0 mmol/L)",
-                      },
-                      {
-                        key: "cultures",
-                        step: "2. Draw Blood Cultures",
-                        desc: "2 sets prior to antibiotic administration",
-                      },
-                      {
-                        key: "antibiotics",
-                        step: "3. Broad-Spectrum IV Antibiotics",
-                        desc: "Administer targeted antimicrobials within 60 mins",
-                      },
-                      {
-                        key: "fluids",
-                        step: "4. Rapid IV Crystalloids",
-                        desc: "30 mL/kg fluid bolus for MAP < 65 or lactate >= 4",
-                      },
-                      {
-                        key: "vasopressors",
-                        step: "5. Vasopressors (Norepinephrine)",
-                        desc: "Maintain MAP >= 65 mmHg if fluids fail",
-                      },
-                    ].map((item) => (
-                      <button
-                        type="button"
-                        key={item.key}
-                        onClick={() => toggleCheck(item.key)}
-                        className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition-all ${
-                          checklist[item.key]
-                            ? "border-primary/40 bg-primary/10 opacity-60 line-through"
-                            : "border-border bg-card/70 hover:border-primary/30"
-                        }`}
-                      >
-                        {checklist[item.key] ? (
-                          <CheckSquare className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-                        ) : (
-                          <Square className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
-                        )}
-                        <div>
-                          <div className="text-xs font-semibold text-foreground">{item.step}</div>
-                          <div className="text-[11px] text-muted-foreground leading-tight mt-0.5">
-                            {item.desc}
-                          </div>
-                        </div>
-                      </button>
-                    ))}
                   </div>
                 </div>
               </div>

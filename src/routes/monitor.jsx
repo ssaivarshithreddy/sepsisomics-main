@@ -258,15 +258,20 @@ function LiveMonitorPage() {
                   />
                 </span>
                 <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                  Telemetry Stream · PhysioNet Sepsis Telemetry Replay
+                  Sample Model · PhysioNet Sepsis Telemetry Replay
                 </span>
                 <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
                   Tick #{tick}
                 </span>
               </div>
-              <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                ICU Clinical Telemetry & Bedside Sepsis Monitor
-              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  ICU Clinical Telemetry & Bedside Sepsis Monitor
+                </h1>
+                <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-0.5 text-xs font-semibold text-sky-300">
+                  Sample Simulation Model
+                </span>
+              </div>
             </div>
 
             {/* Controls */}

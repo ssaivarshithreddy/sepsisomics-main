@@ -4,7 +4,7 @@ const links = [
   { to: "/", label: "Home" },
   { to: "/upload", label: "Upload" },
   { to: "/results", label: "Results" },
-  { to: "/monitor", label: "ICU Monitor" },
+  { to: "/monitor", label: "ICU Monitor (Sample)" },
   { to: "/biomarkers", label: "Biomarkers" },
 ];
 export function Header() {
