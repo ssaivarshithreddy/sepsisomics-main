@@ -1,1 +1,0 @@
-"""AI medical summary module."""

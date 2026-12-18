@@ -25,7 +25,6 @@ import {
   HeartPulse,
 } from "lucide-react";
 import { Header } from "@/components/Header";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { getPredictions, clearPredictions, savePredictions } from "@/lib/results-store";
 import { PHYSIONET_SEPSIS_COHORT } from "@/lib/benchmark-data";
 import { downloadTextFile } from "@/lib/download";
@@ -39,12 +38,6 @@ export const Route = createFileRoute("/results")({
   }),
   component: ResultsPage,
 });
-
-const severityColor = {
-  Low: "var(--color-success)",
-  Moderate: "var(--color-warning)",
-  Severe: "var(--color-destructive)",
-};
 
 function ResultsPage() {
   const [predictions, setPredictions] = useState([]);
@@ -231,54 +224,50 @@ function ResultsPage() {
 
   if (loading) {
     return (
-      <ProtectedRoute>
-        <div className="min-h-screen">
-          <Header />
-          <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-              <Activity className="h-7 w-7" />
-            </span>
-            <h1 className="mt-5 font-display text-3xl font-bold">Loading predictions</h1>
-            <p className="mt-2 text-muted-foreground">
-              Fetching the latest clinical analysis results.
-            </p>
-          </div>
+      <div className="min-h-screen">
+        <Header />
+        <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+            <Activity className="h-7 w-7" />
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-bold">Loading predictions</h1>
+          <p className="mt-2 text-muted-foreground">
+            Fetching the latest clinical analysis results.
+          </p>
         </div>
-      </ProtectedRoute>
+      </div>
     );
   }
 
   if (predictions.length === 0) {
     return (
-      <ProtectedRoute>
-        <div className="min-h-screen">
-          <Header />
-          <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-              <FileX className="h-7 w-7" />
-            </span>
-            <h1 className="mt-5 font-display text-3xl font-bold">No predictions yet</h1>
-            <p className="mt-2 text-muted-foreground">
-              Upload a multi-omics dataset or load the PhysioNet 2019 validation cohort.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button
-                onClick={handleLoadBenchmark}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90"
-              >
-                <Sparkles className="h-4 w-4" /> Load PhysioNet 2019 Cohort (10 Patients)
-              </button>
-              <Link
-                to="/upload"
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
-              >
-                Go to Upload
-              </Link>
-            </div>
-            {error && <p className="mt-4 text-xs text-destructive">{error}</p>}
+      <div className="min-h-screen">
+        <Header />
+        <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+            <FileX className="h-7 w-7" />
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-bold">No predictions yet</h1>
+          <p className="mt-2 text-muted-foreground">
+            Upload a multi-omics dataset or load the PhysioNet 2019 validation cohort.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={handleLoadBenchmark}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90"
+            >
+              <Sparkles className="h-4 w-4" /> Load PhysioNet 2019 Cohort (10 Patients)
+            </button>
+            <Link
+              to="/upload"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              Go to Upload
+            </Link>
           </div>
+          {error && <p className="mt-4 text-xs text-destructive">{error}</p>}
         </div>
-      </ProtectedRoute>
+      </div>
     );
   }
 
@@ -288,7 +277,6 @@ function ResultsPage() {
   const isRed = r.sepsis && (r.severity === "Severe" || r.probability >= 0.7);
   const isYellow =
     (r.sepsis && r.severity === "Moderate") || (r.probability >= 0.45 && r.probability < 0.7);
-  const isGreen = !isRed && !isYellow;
 
   const importanceData = r.contributions.slice(0, 8).map((c) => ({
     name: c.label.replace(/\(.*\)/, "").trim(),
@@ -309,9 +297,8 @@ function ResultsPage() {
   ];
 
   return (
-    <ProtectedRoute>
-      <div className="min-h-screen">
-        <Header />
+    <div className="min-h-screen">
+      <Header />
 
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           {/* Header Title & Actions */}
@@ -733,6 +720,5 @@ function ResultsPage() {
           </div>
         </div>
       </div>
-    </ProtectedRoute>
   );
 }
