@@ -254,9 +254,9 @@ async function main() {
       [600, 960, "7-inch Tablet 600px"],
       [768, 1024, "10-inch Tablet 768px"],
     ]) {
-      await runCase("Mobile UI", "Viewport Fit", `No horizontal scroll on ${device} (${w}x${h})`, "scrollWidth <= innerWidth + 2", async () => {
+      await runCase("Mobile UI", "Viewport Fit", `No horizontal scroll on ${device} (${w}x${h})`, "scrollWidth <= clientWidth + 2", async () => {
         await driver.manage().window().setRect({ width: w, height: h });
-        const overflow = await driver.executeScript("return document.documentElement.scrollWidth - window.innerWidth;");
+        const overflow = await driver.executeScript("return document.documentElement.scrollWidth - document.documentElement.clientWidth;");
         assert.ok(overflow <= 2, `Overflow ${overflow}px on ${device}`);
         return `overflow=${overflow}px`;
       });

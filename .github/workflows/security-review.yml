@@ -44,6 +44,9 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
+      - name: Prepare Scan Output Directory
+        run: mkdir -p security-audit/scans
+
       - name: Run Gitleaks Secret Scan
         uses: gitleaks/gitleaks-action@v2
         continue-on-error: true
@@ -51,7 +54,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Trivy Filesystem Dependency Scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         continue-on-error: true
         with:
           scan-type: 'fs'
@@ -60,21 +63,15 @@ jobs:
           output: 'security-audit/scans/trivy.json'
 
       - name: Run Semgrep SAST Scan
-        uses: returntocorp/semgrep-action@v1
         continue-on-error: true
-        with:
-          config: >-
-            p/javascript
-            p/nodejs
-            p/owasp-top-ten
-          generateSarif: false
-        env:
-          SEMGREP_TIMEOUT: 60
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep \
+            semgrep --config p/javascript --config p/nodejs --config p/owasp-top-ten \
+            --exclude node_modules --exclude dist --exclude android \
+            --json -o /src/security-audit/scans/semgrep.json /src
 
       - name: Run Comprehensive SAST, Non-Destructive DAST & Report Generation
-        run: |
-          mkdir -p security-audit/scans
-          node security-audit/run-security-review.js
+        run: node security-audit/run-security-review.js
 
       - name: Publish GitHub Actions Security Summary
         if: always()

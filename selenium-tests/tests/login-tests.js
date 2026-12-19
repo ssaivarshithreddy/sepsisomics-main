@@ -230,9 +230,9 @@ async function main() {
     });
 
     for (const [w, h] of [[375, 812], [768, 1024], [1280, 900], [1440, 900]]) {
-      await runCase("Home & Navigation", "Responsive", `Viewport ${w}x${h} renders without horizontal overflow`, "scrollWidth <= innerWidth + 2", async () => {
+      await runCase("Home & Navigation", "Responsive", `Viewport ${w}x${h} renders without horizontal overflow`, "scrollWidth <= clientWidth + 2", async () => {
         await driver.manage().window().setRect({ width: w, height: h });
-        const overflow = await driver.executeScript("return document.documentElement.scrollWidth - window.innerWidth;");
+        const overflow = await driver.executeScript("return document.documentElement.scrollWidth - document.documentElement.clientWidth;");
         assert.ok(overflow <= 2, `Horizontal overflow: ${overflow}px`);
         return `overflow=${overflow}px`;
       });

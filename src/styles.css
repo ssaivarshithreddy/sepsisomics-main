@@ -116,11 +116,13 @@
   }
   html {
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
   body {
     background: var(--gradient-soft);
     color: var(--color-foreground);
     min-height: 100vh;
+    overflow-x: clip;
   }
   h1,
   h2,
