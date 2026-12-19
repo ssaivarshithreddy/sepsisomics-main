@@ -213,7 +213,7 @@ function UploadPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,text/csv,text/plain,application/vnd.ms-excel"
+              accept=".csv,text/csv,text/comma-separated-values,text/plain,application/csv,application/vnd.ms-excel"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];

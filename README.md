@@ -110,7 +110,7 @@ Other scripts:
 
 The app is packaged for Android with **Capacitor** (`appId`: `com.saveetha.sepsiomics`).
 
-> **Note:** When running on a physical Android phone against a backend, set `VITE_API_BASE_URL` before `npm run build` to your deployed Node.js server URL (or your PC's LAN IP, e.g. `http://192.168.1.10:8000/api/v1`, rather than `localhost`).
+> **Note:** Inside the Android app, open **Server Connection Settings** on the Login page to enter your deployed Node.js server URL or PC LAN IP (e.g., `http://192.168.1.10:5000/api/v1` or `http://10.0.2.2:5000/api/v1` on an Android emulator), or check **Use Offline Device Account** for standalone phone testing without a server.
 
 ### Option 1: GitHub Actions
 Pushing to `main` or `master` (or triggering **Build Android APK** via `workflow_dispatch`) runs [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) and uploads `SepsiOmics-Debug-APK` (`app-debug.apk`).

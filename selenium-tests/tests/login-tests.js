@@ -361,6 +361,7 @@ async function main() {
     for (const badEmail of ["invalid", "user@", "@domain.com", "a@b", "user name@test.com"]) {
       await runCase("Signup Flow", "Email Validation", `HTML5/backend rejects invalid email '${badEmail}'`, "Form stays on /signup", async () => {
         const inputs = await driver.findElements(By.css("form input"));
+        await driver.wait(until.elementIsEnabled(inputs[1]), 5_000);
         await inputs[1].clear();
         await inputs[1].sendKeys(badEmail);
         await inputs[2].clear();
@@ -368,6 +369,7 @@ async function main() {
         await inputs[3].clear();
         await inputs[3].sendKeys("ValidPass123!");
         await driver.findElement(By.css('form button[type="submit"]')).click();
+        await driver.wait(until.elementIsEnabled(inputs[1]), 5_000);
         assert.ok((await driver.getCurrentUrl()).includes("/signup"));
         return "Remained on /signup";
       });
@@ -393,8 +395,8 @@ async function main() {
       await inputs[2].sendKeys(primaryPass);
       await inputs[3].sendKeys(primaryPass);
       await driver.findElement(By.css('form button[type="submit"]')).click();
-      await driver.wait(until.elementLocated(By.css("form p.text-destructive")), 5_000);
-      const err = await driver.findElement(By.css("form p.text-destructive")).getText();
+      await driver.wait(until.elementLocated(By.css("form .text-destructive")), 5_000);
+      const err = await driver.findElement(By.css("form .text-destructive")).getText();
       assert.ok(err.toLowerCase().includes("already"));
       return err;
     });
@@ -452,8 +454,8 @@ async function main() {
         await inputs[1].clear();
         await inputs[1].sendKeys(pw);
         await driver.findElement(By.css('form button[type="submit"]')).click();
-        await driver.wait(until.elementLocated(By.css("form p.text-destructive")), 5_000);
-        const err = await driver.findElement(By.css("form p.text-destructive")).getText();
+        await driver.wait(until.elementLocated(By.css("form .text-destructive")), 5_000);
+        const err = await driver.findElement(By.css("form .text-destructive")).getText();
         assert.ok(err.length > 0);
         assert.ok((await driver.getCurrentUrl()).includes("/login"));
         return err;

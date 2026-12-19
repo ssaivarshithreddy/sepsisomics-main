@@ -24,6 +24,7 @@ import {
   AlertOctagon,
   HeartPulse,
 } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { Header } from "@/components/Header";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { getPredictions, clearPredictions, savePredictions } from "@/lib/results-store";
@@ -98,10 +99,8 @@ function ResultsPage() {
     if (match) setSelectedId(match.id);
   };
 
-  const printReport = () => {
+  const printReport = async () => {
     if (!selected) return;
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
     const r = selected.result;
     const isRed = r.sepsis && (r.severity === "Severe" || r.probability >= 0.7);
     const isYellow =
@@ -184,6 +183,29 @@ function ResultsPage() {
         </body>
       </html>
     `;
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await downloadTextFile(
+          `sepsiomics-bedside-${selected.patientId}.html`,
+          html,
+          "text/html;charset=utf-8",
+        );
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unable to share bedside card.");
+      }
+      return;
+    }
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      await downloadTextFile(
+        `sepsiomics-bedside-${selected.patientId}.html`,
+        html,
+        "text/html;charset=utf-8",
+      );
+      return;
+    }
     printWindow.document.write(html);
     printWindow.document.close();
   };

@@ -3,6 +3,6 @@
   "appName": "SepsiOmics",
   "webDir": "dist",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "http"
   }
 }

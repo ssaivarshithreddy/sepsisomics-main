@@ -6,7 +6,9 @@ export function ProtectedRoute({ children }) {
   const session = getSession();
 
   if (!session?.access_token) {
-    return <Navigate to="/login" search={{ redirect: pathname }} replace />;
+    const safeRedirect =
+      pathname && pathname !== "/login" && pathname !== "/signup" ? pathname : "/upload";
+    return <Navigate to="/login" search={{ redirect: safeRedirect }} replace />;
   }
 
   return children;

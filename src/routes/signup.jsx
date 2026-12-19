@@ -1,8 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, UserPlus } from "lucide-react";
+import { AlertCircle, CheckCircle2, Smartphone, UserPlus } from "lucide-react";
 import { Header } from "@/components/Header";
-import { signup } from "@/lib/api";
+import { getSession, isNativeApp, signup, signupOfflineDevice } from "@/lib/api";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -19,13 +19,20 @@ export const Route = createFileRoute("/signup")({
 
 function SignupPage() {
   const navigate = useNavigate();
+  const native = isNativeApp();
+  const existingSession = getSession();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [offlineMode, setOfflineMode] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  if (existingSession?.access_token) {
+    return <Navigate to="/upload" replace />;
+  }
 
   const submit = async (event) => {
     event.preventDefault();
@@ -43,6 +50,11 @@ function SignupPage() {
 
     setLoading(true);
     try {
+      if (native && offlineMode) {
+        await signupOfflineDevice(email, password, fullName);
+        navigate({ to: "/upload" });
+        return;
+      }
       const result = await signup(email, password, fullName);
       if (result?.emailConfirmationRequired) {
         setSuccess(result.message);
@@ -59,7 +71,7 @@ function SignupPage() {
   return (
     <div className="min-h-screen">
       <Header />
-      <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
         <h1 className="font-display text-3xl font-bold tracking-tight">Create Account</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Register for SepsiOmics to store patient predictions in Supabase.
@@ -116,6 +128,19 @@ function SignupPage() {
               disabled={loading}
             />
           </label>
+
+          {native && (
+            <label className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={offlineMode}
+                onChange={(e) => setOfflineMode(e.target.checked)}
+                className="rounded border-input"
+              />
+              <Smartphone className="h-3.5 w-3.5 text-primary" />
+              <span>Create Offline Device Account (when no server is running)</span>
+            </label>
+          )}
 
           {error && (
             <p className="mt-4 flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">

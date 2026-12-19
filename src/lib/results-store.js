@@ -33,33 +33,41 @@ function fromApi(prediction) {
   };
 }
 
+function isOfflineDeviceSession() {
+  return String(getSession()?.access_token || "").startsWith("offline-device-token:");
+}
+
 export async function getPredictions() {
-  try {
-    const page = await apiRequest("/predictions?limit=100");
-    if (page && Array.isArray(page.data)) {
-      const mapped = page.data.map(fromApi);
-      setLocalPredictions(mapped);
-      return mapped;
+  if (!isOfflineDeviceSession()) {
+    try {
+      const page = await apiRequest("/predictions?limit=100");
+      if (page && Array.isArray(page.data)) {
+        const mapped = page.data.map(fromApi);
+        setLocalPredictions(mapped);
+        return mapped;
+      }
+    } catch (err) {
+      console.warn("Backend unavailable, loading cached predictions:", err);
     }
-  } catch (err) {
-    console.warn("Backend unavailable, loading cached predictions:", err);
   }
   return getLocalPredictions();
 }
 
 export async function savePredictions(records) {
-  try {
-    const predictions = await apiRequest("/predictions/batch", {
-      method: "POST",
-      body: JSON.stringify({ records }),
-    });
-    if (Array.isArray(predictions)) {
-      const mapped = predictions.map(fromApi);
-      setLocalPredictions(mapped);
-      return mapped;
+  if (!isOfflineDeviceSession()) {
+    try {
+      const predictions = await apiRequest("/predictions/batch", {
+        method: "POST",
+        body: JSON.stringify({ records }),
+      });
+      if (Array.isArray(predictions)) {
+        const mapped = predictions.map(fromApi);
+        setLocalPredictions(mapped);
+        return mapped;
+      }
+    } catch (err) {
+      console.warn("Backend unavailable, scoring cohort locally:", err);
     }
-  } catch (err) {
-    console.warn("Backend unavailable, scoring cohort locally:", err);
   }
 
   const fallback = records.map((record, idx) => {
@@ -79,10 +87,12 @@ export async function savePredictions(records) {
 }
 
 export async function clearPredictions() {
-  try {
-    await apiRequest("/predictions", { method: "DELETE" });
-  } catch {
-    // ignore offline error
+  if (!isOfflineDeviceSession()) {
+    try {
+      await apiRequest("/predictions", { method: "DELETE" });
+    } catch {
+      // ignore offline error
+    }
   }
   localStorage.removeItem(getStorageKey());
 }

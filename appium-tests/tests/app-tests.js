@@ -111,10 +111,20 @@ async function main() {
       return `${cfg.appId} (${cfg.appName})`;
     });
 
-    await runCase("Android Package", "Manifest", "AndroidManifest.xml declares MainActivity and INTERNET permission", "Manifest valid", async () => {
+    await runCase("Android Package", "Manifest", "AndroidManifest.xml declares MainActivity, INTERNET, and cleartextTraffic", "Manifest valid", async () => {
       const manifest = fs.readFileSync(path.join(ROOT_DIR, "android", "app", "src", "main", "AndroidManifest.xml"), "utf8");
-      assert.ok(manifest.includes("MainActivity") && manifest.includes("android.permission.INTERNET"));
-      return "MainActivity & INTERNET permission present";
+      assert.ok(
+        manifest.includes("MainActivity") &&
+          manifest.includes("android.permission.INTERNET") &&
+          manifest.includes('android:usesCleartextTraffic="true"'),
+      );
+      return "MainActivity, INTERNET & cleartextTraffic present";
+    });
+
+    await runCase("Android Package", "Versioning", "Android build.gradle updated to versionCode 2 (v2.0)", "versionCode 2 set", async () => {
+      const gradle = fs.readFileSync(path.join(ROOT_DIR, "android", "app", "build.gradle"), "utf8");
+      assert.ok(gradle.includes("versionCode 2") && gradle.includes('versionName "2.0"'));
+      return "versionCode 2 (2.0)";
     });
 
     await runCase("Android Package", "Native Bridge", "MainActivity.java exists in com.saveetha.sepsiomics", "MainActivity.java exists", async () => {
@@ -267,10 +277,12 @@ async function main() {
     // 3. MOBILE AUTHENTICATION (LOGIN / SIGNUP / PROTECTED ROUTES) (30 tests)
     // ------------------------------------------------------------------
     for (const guarded of ["/upload", "/results", "/monitor"]) {
-      await runCase("Mobile Auth", "ProtectedRoute", `Unauthenticated tap on ${guarded} redirects to /login`, "URL contains /login", async () => {
+      await runCase("Mobile Auth", "ProtectedRoute", `Unauthenticated tap on ${guarded} redirects to /login`, `URL contains /login and redirect=${guarded}`, async () => {
         await openMobileRoute(guarded);
         await driver.wait(until.urlContains("/login"), 5_000);
-        return await driver.getCurrentUrl();
+        const currentUrl = await driver.getCurrentUrl();
+        assert.ok(currentUrl.includes("/login") && !currentUrl.includes("redirect=%2Flogin"), `Bad redirect URL: ${currentUrl}`);
+        return currentUrl;
       });
     }
 
@@ -312,8 +324,14 @@ async function main() {
       await clearAndType(inputs[0], mobileUser);
       await clearAndType(inputs[1], "BadPass123");
       await clickMobileCenter(By.css('form button[type="submit"]'));
-      await driver.wait(until.elementLocated(By.css("form p.text-destructive")), 5_000);
+      await driver.wait(until.elementLocated(By.css("form .text-destructive")), 5_000);
       return "Wrong password rejected";
+    });
+
+    await runCase("Mobile Auth", "Server Settings", "Mobile Login page includes Server Connection Settings panel", "Server Connection Settings visible", async () => {
+      const body = await driver.findElement(By.css("body")).getText();
+      assert.ok(body.includes("Server Connection Settings"));
+      return "Server Connection Settings rendered";
     });
 
     await runCase("Mobile Auth", "Login Success", "Mobile login succeeds with valid credentials", "Navigates to /upload", async () => {
@@ -325,6 +343,19 @@ async function main() {
       await clickMobileCenter(By.css('form button[type="submit"]'));
       await driver.wait(until.urlContains("/upload"), 10_000);
       return "Logged in on mobile";
+    });
+
+    await runCase("Mobile Auth", "Login Redirect Loop Guard", "Login with tampered ?redirect=/login still navigates to /upload", "Navigates to /upload (no loop)", async () => {
+      await clickMobileCenter(By.xpath("//header//button[contains(., 'Sign Out')]"));
+      await driver.wait(until.urlContains("/login"), 5_000);
+      await openMobileRoute("/login?redirect=%2Flogin");
+      await driver.wait(until.elementLocated(By.css("form")), 5_000);
+      const inputs = await driver.findElements(By.css("form input"));
+      await clearAndType(inputs[0], mobileUser);
+      await clearAndType(inputs[1], mobilePass);
+      await clickMobileCenter(By.css('form button[type="submit"]'));
+      await driver.wait(until.urlContains("/upload"), 10_000);
+      return await driver.getCurrentUrl();
     });
 
     // ------------------------------------------------------------------
