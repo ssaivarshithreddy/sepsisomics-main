@@ -1,13 +1,12 @@
 import { createFileRoute, Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, LogIn, Server, Smartphone } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, LogIn, Server } from "lucide-react";
 import { Header } from "@/components/Header";
 import {
   getApiBaseUrl,
   getSession,
   isNativeApp,
   login,
-  loginOfflineDevice,
   setCustomApiUrl,
   testServerHealth,
 } from "@/lib/api";
@@ -44,12 +43,12 @@ function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showServerConfig, setShowServerConfig] = useState(native);
   const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
   const [serverStatus, setServerStatus] = useState(null);
-  const [offlineMode, setOfflineMode] = useState(false);
 
   if (existingSession?.access_token) {
     return <Navigate to={targetRoute} replace />;
@@ -87,11 +86,7 @@ function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      if (native && offlineMode) {
-        await loginOfflineDevice(email, password);
-      } else {
-        await login(email, password);
-      }
+      await login(email, password);
       navigate({ to: targetRoute, replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in.");
@@ -127,48 +122,31 @@ function LoginPage() {
           </label>
           <label className="mt-4 block text-sm font-medium">
             Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="mt-2 flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring"
-              required
-              disabled={loading}
-            />
+            <div className="relative mt-2">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 pr-10 text-sm outline-none focus:ring-1 focus:ring-ring"
+                required
+                disabled={loading}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </label>
 
-          {native && (
-            <label className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={offlineMode}
-                onChange={(e) => setOfflineMode(e.target.checked)}
-                className="rounded border-input"
-              />
-              <Smartphone className="h-3.5 w-3.5 text-primary" />
-              <span>Use Offline Device Account (when no server is running)</span>
-            </label>
-          )}
-
           {error && (
-            <div className="mt-4 space-y-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              <p className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{error}</span>
-              </p>
-              {native && !offlineMode && error.includes("Unable to reach") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOfflineMode(true);
-                    setError(null);
-                  }}
-                  className="underline font-semibold"
-                >
-                  Switch to Offline Device Mode
-                </button>
-              )}
+            <div className="mt-4 flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 

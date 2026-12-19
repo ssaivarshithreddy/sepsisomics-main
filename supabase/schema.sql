@@ -180,3 +180,11 @@ create policy "clinical users read notes" on public.notes for select using (auth
 create policy "doctors and admins create notes" on public.notes for insert with check (public.current_user_role() in ('doctor', 'admin'));
 
 create policy "admins read audit logs" on public.audit_logs for select using (public.current_user_role() = 'admin');
+
+-- Explicit PostgREST / Supabase role grants (prevents "permission denied for table" errors)
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+notify pgrst, 'reload schema';
