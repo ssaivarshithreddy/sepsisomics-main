@@ -14,6 +14,8 @@ export function Header() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const session = getSession();
+  const isAdmin = session?.user?.role === "admin";
+  const navLinks = isAdmin ? [...links, { to: "/admin", label: "Admin" }] : links;
 
   const handleSignOut = () => {
     clearSession();
@@ -33,7 +35,7 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {links.map((l) => {
+          {navLinks.map((l) => {
             const active = pathname === l.to;
             return (
               <Link
@@ -87,7 +89,7 @@ export function Header() {
 
       {/* Mobile nav */}
       <nav className="flex items-center gap-1 overflow-x-auto border-t border-border/60 px-3 py-2 md:hidden">
-        {links.map((l) => {
+        {navLinks.map((l) => {
           const active = pathname === l.to;
           return (
             <Link

@@ -73,12 +73,14 @@ export function testSignup(email, password, fullName) {
     email,
     full_name: fullName || null,
     role: "doctor",
+    is_active: true,
+    created_at: new Date().toISOString(),
     passwordHash: hashPassword(password),
   };
   usersByEmail.set(email, user);
   const accessToken = signToken(user);
   return {
-    user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role },
+    user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, is_active: user.is_active },
     access_token: accessToken,
     refresh_token: signToken(user),
   };
@@ -89,11 +91,81 @@ export function testLogin(email, password) {
   if (!user || !verifyPassword(password, user.passwordHash)) {
     return { error: "Invalid email or password.", status: 401 };
   }
+  if (user.is_active === false) {
+    return { error: "Your account has been disabled by an administrator.", status: 403 };
+  }
   const accessToken = signToken(user);
   return {
-    user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role },
+    user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, is_active: user.is_active },
     access_token: accessToken,
     refresh_token: signToken(user),
+  };
+}
+
+export function testGetUserById(userId) {
+  for (const user of usersByEmail.values()) {
+    if (user.id === userId) {
+      return {
+        id: user.id,
+        email: user.email,
+        full_name: user.full_name,
+        role: user.role,
+        is_active: user.is_active !== false,
+        created_at: user.created_at,
+      };
+    }
+  }
+  return null;
+}
+
+export function testListUsers() {
+  const counts = new Map();
+  for (const p of predictions) {
+    counts.set(p.created_by, (counts.get(p.created_by) || 0) + 1);
+  }
+  return Array.from(usersByEmail.values())
+    .map((u) => ({
+      id: u.id,
+      email: u.email,
+      full_name: u.full_name,
+      role: u.role,
+      is_active: u.is_active !== false,
+      created_at: u.created_at,
+      predictions_count: counts.get(u.id) || 0,
+    }))
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+}
+
+export function testUpdateUser(userId, patch) {
+  for (const user of usersByEmail.values()) {
+    if (user.id === userId) {
+      if (patch.role === "doctor" || patch.role === "admin") user.role = patch.role;
+      if (typeof patch.is_active === "boolean") user.is_active = patch.is_active;
+      return testGetUserById(userId);
+    }
+  }
+  return null;
+}
+
+export function testDeleteUser(userId) {
+  for (const [email, user] of usersByEmail.entries()) {
+    if (user.id === userId) {
+      usersByEmail.delete(email);
+      testDeletePredictions(userId);
+      return true;
+    }
+  }
+  return false;
+}
+
+export function testGetOverview() {
+  const all = testListUsers();
+  return {
+    total_users: all.length,
+    active_users: all.filter((u) => u.is_active).length,
+    admin_users: all.filter((u) => u.role === "admin").length,
+    doctor_users: all.filter((u) => u.role === "doctor").length,
+    total_predictions: predictions.length,
   };
 }
 

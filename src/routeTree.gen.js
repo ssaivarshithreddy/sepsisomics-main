@@ -11,6 +11,7 @@ import { Route as LoginRouteImport } from './routes/login';
 import { Route as SignupRouteImport } from './routes/signup';
 import { Route as BiomarkersRouteImport } from './routes/biomarkers';
 import { Route as MonitorRouteImport } from './routes/monitor';
+import { Route as AdminRouteImport } from './routes/admin';
 import { Route as IndexRouteImport } from './routes/index';
 const UploadRoute = UploadRouteImport.update({
     id: '/upload',
@@ -42,6 +43,11 @@ const MonitorRoute = MonitorRouteImport.update({
     path: '/monitor',
     getParentRoute: () => rootRouteImport,
 });
+const AdminRoute = AdminRouteImport.update({
+    id: '/admin',
+    path: '/admin',
+    getParentRoute: () => rootRouteImport,
+});
 const IndexRoute = IndexRouteImport.update({
     id: '/',
     path: '/',
@@ -49,6 +55,7 @@ const IndexRoute = IndexRouteImport.update({
 });
 const rootRouteChildren = {
     IndexRoute: IndexRoute,
+    AdminRoute: AdminRoute,
     BiomarkersRoute: BiomarkersRoute,
     LoginRoute: LoginRoute,
     SignupRoute: SignupRoute,

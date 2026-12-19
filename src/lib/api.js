@@ -211,3 +211,24 @@ export async function loginOfflineDevice(email, password) {
 export function logout() {
   clearSession();
 }
+
+export async function getAdminOverview() {
+  return apiRequest("/admin/overview");
+}
+
+export async function getAdminUsers() {
+  return apiRequest("/admin/users");
+}
+
+export async function updateAdminUser(userId, patch) {
+  return apiRequest(`/admin/users/${encodeURIComponent(userId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deleteAdminUser(userId) {
+  return apiRequest(`/admin/users/${encodeURIComponent(userId)}`, {
+    method: "DELETE",
+  });
+}

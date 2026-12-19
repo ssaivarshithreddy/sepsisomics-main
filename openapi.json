@@ -1,0 +1,129 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SepsiOmics API",
+    "version": "2.0.0",
+    "description": "REST API for authentication, multi-omics sepsis risk prediction, and administrator user management backed by Supabase."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local Node.js API server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "API and database health check",
+        "responses": { "200": { "description": "Service and database status" } }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "summary": "Machine-readable OpenAPI specification",
+        "responses": { "200": { "description": "OpenAPI 3.0.3 JSON schema" } }
+      }
+    },
+    "/api/v1/auth/signup": {
+      "post": {
+        "summary": "Register a new user account",
+        "responses": {
+          "201": { "description": "Account created and authenticated" },
+          "202": { "description": "Account created; email confirmation required" },
+          "400": { "description": "Invalid email or weak password" },
+          "409": { "description": "Email already registered" },
+          "429": { "description": "Rate limited" }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Authenticate as doctor or admin",
+        "responses": {
+          "200": { "description": "JWT session and authoritative user profile" },
+          "401": { "description": "Invalid credentials" },
+          "403": { "description": "Account disabled by administrator" },
+          "429": { "description": "Rate limited" }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "summary": "Get current authenticated user profile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Authenticated user profile" },
+          "401": { "description": "Missing or invalid token" }
+        }
+      }
+    },
+    "/api/v1/predictions": {
+      "get": {
+        "summary": "List saved predictions for current user",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated predictions" } }
+      },
+      "delete": {
+        "summary": "Delete all saved predictions for current user",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+    "/api/v1/predictions/batch": {
+      "post": {
+        "summary": "Score and persist 1-500 patient records",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Scored and saved prediction rows" } }
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "summary": "Admin KPI summary counts",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "User and prediction counts" },
+          "403": { "description": "Admin role required" }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "summary": "List all registered users with prediction counts",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of users" },
+          "403": { "description": "Admin role required" }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "patch": {
+        "summary": "Update user role or active status",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Updated user" },
+          "400": { "description": "Invalid payload or self-lockout attempt" },
+          "403": { "description": "Admin role required" }
+        }
+      },
+      "delete": {
+        "summary": "Delete a user account",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": { "description": "Self-delete blocked" },
+          "403": { "description": "Admin role required" }
+        }
+      }
+    }
+  }
+}

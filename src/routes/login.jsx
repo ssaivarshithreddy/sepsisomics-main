@@ -86,8 +86,14 @@ function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      await login(email, password);
-      navigate({ to: targetRoute, replace: true });
+      const session = await login(email, password);
+      const isAdminUser = session?.user?.role === "admin";
+      const destination = isAdminUser
+        ? search?.redirect && search.redirect !== "/upload" && search.redirect !== "/"
+          ? targetRoute
+          : "/admin"
+        : targetRoute;
+      navigate({ to: destination, replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in.");
     } finally {

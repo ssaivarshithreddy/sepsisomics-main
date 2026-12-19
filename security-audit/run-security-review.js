@@ -211,8 +211,9 @@ function runSast(endpoints) {
   }
 
   // Check rate limiter on non-auth routes
+  const serverSrc = fs.existsSync(serverIndexPath) ? fs.readFileSync(serverIndexPath, "utf8") : "";
   const predictionsGet = endpoints.find((e) => e.endpoint === "/api/v1/predictions" && e.method === "GET");
-  if (predictionsGet) {
+  if (predictionsGet && !serverSrc.includes("apiRateLimit")) {
     findings.push({
       severity: "Low",
       type: "Global API Rate Limiting Not Enforced on Data Routes",
@@ -376,6 +377,24 @@ async function runDast(findings) {
           scenario: "Authenticated attacker enumerates another clinician's patient records.",
           impact: "Unauthorized disclosure of clinical records.",
           fix: "Scope queries by created_by = req.user.id and enforce RLS.",
+        });
+      }
+
+      // 3b. RBAC enforcement: regular doctor cannot access admin endpoints
+      const rbacRes = await fetch(`${baseUrl}/api/v1/admin/users`, {
+        headers: { Authorization: `Bearer ${tokenB}` },
+      });
+      recordDast("RBAC Blocks Non-Admin from GET /api/v1/admin/users", rbacRes.status === 403, `HTTP ${rbacRes.status}`);
+      if (rbacRes.status !== 403) {
+        findings.push({
+          severity: "Critical",
+          type: "Broken Function Level Authorization (Missing RBAC)",
+          filePath: "server/index.js",
+          endpoint: "GET /api/v1/admin/users",
+          description: `Non-admin user received HTTP ${rbacRes.status} on admin endpoint.`,
+          scenario: "Standard doctor accesses administrator user management API.",
+          impact: "Privilege escalation and full user directory exposure.",
+          fix: "Enforce requireAdmin middleware checking authoritative role in public.users.",
         });
       }
     }

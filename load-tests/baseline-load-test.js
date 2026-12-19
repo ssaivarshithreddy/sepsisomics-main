@@ -51,6 +51,7 @@ async function main() {
           PORT: String(API_PORT),
           SEPSIOMICS_TEST_STORE: "memory",
           AUTH_RATE_LIMIT_MAX: "100000",
+          API_RATE_LIMIT_MAX: "500000",
         },
         stdio: "pipe",
       });
