@@ -1,0 +1,92 @@
+name: Security Review & DevSecOps Audit
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Backend Technology Stack
+        id: detect
+        run: |
+          if [ -f "server/index.js" ] && grep -q '"express"' package.json; then
+            echo "stack=Node.js / Express" >> $GITHUB_OUTPUT
+          elif [ -f "backend/requirements.txt" ]; then
+            echo "stack=Python / FastAPI" >> $GITHUB_OUTPUT
+          elif [ -f "pom.xml" ]; then
+            echo "stack=Java / Spring Boot" >> $GITHUB_OUTPUT
+          else
+            echo "stack=Generic REST / Web" >> $GITHUB_OUTPUT
+          fi
+          echo "Detected stack: $(cat $GITHUB_OUTPUT)"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Trivy Filesystem Dependency Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'json'
+          output: 'security-audit/scans/trivy.json'
+
+      - name: Run Semgrep SAST Scan
+        uses: returntocorp/semgrep-action@v1
+        continue-on-error: true
+        with:
+          config: >-
+            p/javascript
+            p/nodejs
+            p/owasp-top-ten
+          generateSarif: false
+        env:
+          SEMGREP_TIMEOUT: 60
+
+      - name: Run Comprehensive SAST, Non-Destructive DAST & Report Generation
+        run: |
+          mkdir -p security-audit/scans
+          node security-audit/run-security-review.js
+
+      - name: Publish GitHub Actions Security Summary
+        if: always()
+        run: |
+          echo "### Backend Stack: ${{ steps.detect.outputs.stack }}" >> $GITHUB_STEP_SUMMARY
+          if [ -f "Vulnerability Test Results/executive-summary.md" ]; then
+            cat "Vulnerability Test Results/executive-summary.md" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload Security Assessment Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-review-reports
+          path: Vulnerability Test Results/

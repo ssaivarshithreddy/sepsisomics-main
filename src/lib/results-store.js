@@ -1,10 +1,14 @@
+import { apiRequest, getSession } from "@/lib/api";
 import { scoreRecord } from "@/lib/sepsis-model";
 
-const LOCAL_STORAGE_KEY = "sepsiomics:offline_predictions";
+function getStorageKey() {
+  const userId = getSession()?.user?.id || "anon";
+  return `sepsiomics:predictions:${userId}`;
+}
 
 function getLocalPredictions() {
   try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const raw = localStorage.getItem(getStorageKey());
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -13,18 +17,52 @@ function getLocalPredictions() {
 
 function setLocalPredictions(predictions) {
   try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(predictions));
+    localStorage.setItem(getStorageKey(), JSON.stringify(predictions));
   } catch {
     // ignore quota errors
   }
 }
 
+function fromApi(prediction) {
+  return {
+    id: prediction.id,
+    patientId: prediction.patient_identifier || prediction.patient_id || "Patient",
+    createdAt: prediction.created_at,
+    record: prediction.record,
+    result: prediction.result,
+  };
+}
+
 export async function getPredictions() {
+  try {
+    const page = await apiRequest("/predictions?limit=100");
+    if (page && Array.isArray(page.data)) {
+      const mapped = page.data.map(fromApi);
+      setLocalPredictions(mapped);
+      return mapped;
+    }
+  } catch (err) {
+    console.warn("Backend unavailable, loading cached predictions:", err);
+  }
   return getLocalPredictions();
 }
 
 export async function savePredictions(records) {
-  const predictions = records.map((record, idx) => {
+  try {
+    const predictions = await apiRequest("/predictions/batch", {
+      method: "POST",
+      body: JSON.stringify({ records }),
+    });
+    if (Array.isArray(predictions)) {
+      const mapped = predictions.map(fromApi);
+      setLocalPredictions(mapped);
+      return mapped;
+    }
+  } catch (err) {
+    console.warn("Backend unavailable, scoring cohort locally:", err);
+  }
+
+  const fallback = records.map((record, idx) => {
     const patientId = record.patient_id || record.id || `Patient ${idx + 1}`;
     const result = scoreRecord(record);
     return {
@@ -36,10 +74,15 @@ export async function savePredictions(records) {
     };
   });
 
-  setLocalPredictions(predictions);
-  return predictions;
+  setLocalPredictions(fallback);
+  return fallback;
 }
 
 export async function clearPredictions() {
-  localStorage.removeItem(LOCAL_STORAGE_KEY);
+  try {
+    await apiRequest("/predictions", { method: "DELETE" });
+  } catch {
+    // ignore offline error
+  }
+  localStorage.removeItem(getStorageKey());
 }

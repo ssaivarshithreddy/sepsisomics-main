@@ -11,6 +11,7 @@ import {
   Database,
 } from "lucide-react";
 import { Header } from "@/components/Header";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { savePredictions } from "@/lib/results-store";
 import { BIOMARKERS } from "@/lib/sepsis-model";
 import { PHYSIONET_SEPSIS_COHORT, MIMIC_IV_COHORT, cohortToCsv } from "@/lib/benchmark-data";
@@ -118,8 +119,9 @@ function UploadPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <Header />
+    <ProtectedRoute>
+      <div className="min-h-screen">
+        <Header />
 
         <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="mb-8">
@@ -277,5 +279,6 @@ function UploadPage() {
           </div>
         </div>
       </div>
+    </ProtectedRoute>
   );
 }

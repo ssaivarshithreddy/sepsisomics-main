@@ -5,11 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "node scripts/dev-full.js",
+    "server": "node server/index.js",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:selenium": "node selenium-tests/tests/login-tests.js",
+    "test:appium": "node appium-tests/tests/app-tests.js",
+    "test:security": "node security-audit/run-security-review.js",
+    "test:load": "node load-tests/baseline-load-test.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
@@ -17,8 +23,11 @@
     "@capacitor/core": "^8.6.0",
     "@capacitor/filesystem": "^8.0.0",
     "@capacitor/share": "^8.0.0",
+    "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.2.1",
     "@tanstack/react-router": "^1.168.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
     "lucide-react": "^0.575.0",
     "papaparse": "^5.5.3",
     "react": "^19.2.0",
@@ -29,14 +38,18 @@
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "chromedriver": "^159.0.2",
     "eslint": "^9.32.0",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
+    "exceljs": "^4.4.0",
     "globals": "^15.15.0",
     "prettier": "^3.7.3",
-    "vite": "^7.3.1"
+    "selenium-webdriver": "^4.55.0",
+    "vite": "^7.3.1",
+    "webdriverio": "^10.2.0"
   }
 }

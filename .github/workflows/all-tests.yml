@@ -1,0 +1,98 @@
+name: Full QA Suite (Selenium, Appium, Security & Load Tests)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  run-all-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Set up Chrome for Selenium & Mobile WebView E2E
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build production web bundle & sync Capacitor Android assets
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: 1. Run Selenium Web E2E Tests (300+ Test Cases)
+        run: node selenium-tests/tests/login-tests.js
+
+      - name: 2. Run Appium Mobile E2E Tests (300+ Test Cases)
+        run: node appium-tests/tests/app-tests.js
+
+      - name: 3. Run Security Assessment (SAST + Non-Destructive DAST + Dependency Audit)
+        run: node security-audit/run-security-review.js
+
+      - name: 4. Run Baseline / Load Test (100 Virtual Users for 60s)
+        run: node load-tests/baseline-load-test.js
+
+      - name: Collect All Excel Reports into Single Bundle
+        if: always()
+        run: |
+          mkdir -p all-test-excel-reports
+          cp -f selenium-tests/reports/*.xlsx all-test-excel-reports/ 2>/dev/null || true
+          cp -f appium-tests/reports/*.xlsx all-test-excel-reports/ 2>/dev/null || true
+          cp -f "Vulnerability Test Results"/*.xlsx all-test-excel-reports/ 2>/dev/null || true
+          cp -f load-tests/reports/*.xlsx all-test-excel-reports/ 2>/dev/null || true
+          ls -lh all-test-excel-reports/
+
+      - name: Publish Combined Test Summary to GitHub Actions
+        if: always()
+        run: |
+          echo "## SepsiOmics Automated QA & Security Summary" >> $GITHUB_STEP_SUMMARY
+          if [ -f "Vulnerability Test Results/executive-summary.md" ]; then
+            cat "Vulnerability Test Results/executive-summary.md" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload All Test Excel Reports (Combined Bundle)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-test-excel-reports
+          path: all-test-excel-reports/*.xlsx
+
+      - name: Upload Selenium Excel Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-test-report
+          path: selenium-tests/reports/selenium-test-report.xlsx
+
+      - name: Upload Appium Excel Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-test-report
+          path: appium-tests/reports/appium-test-report.xlsx
+
+      - name: Upload Security Review Reports & Excel Workbooks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulnerability-test-results
+          path: Vulnerability Test Results/
+
+      - name: Upload Load Test Excel Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test-report
+          path: load-tests/reports/load-test-report.xlsx
