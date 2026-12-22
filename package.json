@@ -15,7 +15,8 @@
     "test:selenium": "node selenium-tests/tests/login-tests.js",
     "test:appium": "node appium-tests/tests/app-tests.js",
     "test:security": "node security-audit/run-security-review.js",
-    "test:load": "node load-tests/baseline-load-test.js"
+    "test:load": "node load-tests/baseline-load-test.js",
+    "ml:train": "node ml/train_model.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

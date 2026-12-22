@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { Header } from "@/components/Header";
+import { ModelComparisonPanel } from "@/components/ModelComparisonPanel";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { getPredictions, clearPredictions, savePredictions } from "@/lib/results-store";
 import { PHYSIONET_SEPSIS_COHORT } from "@/lib/benchmark-data";
@@ -614,6 +615,9 @@ function ResultsPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Baseline vs Trained ML Model Comparison & SHAP Panel */}
+              <ModelComparisonPanel record={selected.record} result={r} />
 
               {/* Explainability Breakdown */}
               <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">

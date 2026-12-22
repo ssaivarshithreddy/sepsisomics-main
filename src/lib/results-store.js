@@ -1,5 +1,5 @@
 import { apiRequest, getSession } from "@/lib/api";
-import { scoreRecord } from "@/lib/sepsis-model";
+import { scoreRecordWithComparison } from "@/lib/ml-engine";
 
 function getStorageKey() {
   const userId = getSession()?.user?.id || "anon";
@@ -72,7 +72,7 @@ export async function savePredictions(records) {
 
   const fallback = records.map((record, idx) => {
     const patientId = record.patient_id || record.id || `Patient ${idx + 1}`;
-    const result = scoreRecord(record);
+    const result = scoreRecordWithComparison(record);
     return {
       id: `local-${Date.now()}-${idx}`,
       patientId: String(patientId),

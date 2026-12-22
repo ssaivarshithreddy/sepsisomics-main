@@ -106,6 +106,54 @@ function BiomarkersPage() {
             );
           })}
         </div>
+
+        <section className="mt-12 rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-display text-xl font-semibold">Dataset sources &amp; provenance</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            The biomarkers, normal ranges, and model weights shown above are configured in the
+            SepsiOmics model; they are not extracted from patient rows on this page. The Upload page
+            includes bundled example cohorts labeled for these public datasets:
+          </p>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li>
+              <a
+                className="font-medium text-primary underline underline-offset-4"
+                href="https://physionet.org/content/challenge-2019/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                PhysioNet 2019 Sepsis Challenge
+              </a>
+              <span className="text-muted-foreground">
+                {" "}
+                — the local example file is{" "}
+                <code className="font-mono text-xs">physionet_sepsis_benchmark.csv</code> (10
+                records).
+              </span>
+            </li>
+            <li>
+              <a
+                className="font-medium text-primary underline underline-offset-4"
+                href="https://physionet.org/content/mimiciv/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                MIMIC-IV
+              </a>
+              <span className="text-muted-foreground">
+                {" "}
+                — the local example file is{" "}
+                <code className="font-mono text-xs">mimic_iv_icu_cohort.csv</code> (5 records).
+              </span>
+            </li>
+          </ul>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+            These are bundled example records, not a live connection to either database. The
+            repository does not document record-level extraction or establish that the examples are
+            direct copies of the source datasets. Access to the original data may require
+            registration and approval from the dataset providers.
+          </p>
+        </section>
       </div>
     </div>
   );

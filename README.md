@@ -21,12 +21,13 @@ SepsiOmics is a clinical decision support web and Android application with user 
 * **Home (`/`):** Public overview of the multi-omics pipeline ([`src/routes/index.jsx`](src/routes/index.jsx)).
 * **Login (`/login`) & Sign Up (`/signup`):** Email/password authentication backed by the Node.js server and Supabase Auth ([`src/routes/login.jsx`](src/routes/login.jsx), [`src/routes/signup.jsx`](src/routes/signup.jsx)). Protected clinical pages (`/upload`, `/results`, `/monitor`) redirect unauthenticated visitors to `/login` via [`ProtectedRoute`](src/components/ProtectedRoute.jsx).
 * **Upload Patient Data (`/upload`):** Protected page to drag-and-drop a CSV file, download a template CSV, or load built-in PhysioNet 2019 (10 patients) and MIMIC-IV (5 patients) cohorts ([`src/routes/upload.jsx`](src/routes/upload.jsx)).
-* **Prediction Results (`/results`):** Protected dashboard with patient roster, Green/Yellow/Red triage cards, 1-click evaluator scenario toggles, Recharts feature-importance bar chart, probability radial gauge, top biomarker drivers, text report export, and printable bedside clinical card ([`src/routes/results.jsx`](src/routes/results.jsx)).
+* **Prediction Results (`/results`):** Protected dashboard with patient roster, Green/Yellow/Red triage cards, **Baseline Formula vs. Trained ML Model** side-by-side comparison, exact linear SHAP biomarker attributions, held-out test metrics & confusion matrix, Recharts feature-importance bar chart, probability radial gauge, top biomarker drivers, text report export, and printable bedside clinical card ([`src/routes/results.jsx`](src/routes/results.jsx), [`src/components/ModelComparisonPanel.jsx`](src/components/ModelComparisonPanel.jsx)).
+* **Admin Console (`/admin`):** Protected role-based user management portal for admins to promote/demote, disable/enable, or delete user accounts ([`src/routes/admin.jsx`](src/routes/admin.jsx)).
 * **Live ICU Monitor (`/monitor`):** Protected simulated bedside telemetry replay across 3 ICU profiles (`BED-01`, `BED-04`, `BED-07`) computing live Shock Index (`HR / SBP`), Mean Arterial Pressure (`MAP`), estimated decompensation window, and simulated treatment/fluid response ([`src/routes/monitor.jsx`](src/routes/monitor.jsx)).
 * **Biomarker Reference (`/biomarkers`):** Public reference catalog of all 14 biomarkers grouped by omics layer ([`src/routes/biomarkers.jsx`](src/routes/biomarkers.jsx)).
 
-### 2. Multi-Omics Scoring Pipeline (`src/lib/sepsis-model.js`)
-Both the Node.js backend (`server/index.js`) and client fallback (`src/lib/results-store.js`) share the same `scoreRecord(record)` engine covering **14 biomarkers across 4 layers**:
+### 2. Predictive ML Model + Exact Linear SHAP (`ml/` & `src/lib/ml-engine.js`)
+SepsiOmics now runs a **trained L2-Regularized Logistic Regression model** (`ml-logreg-v1`) alongside the original **deterministic Baseline Formula** (`baseline-formula-v1`) — zero Python server required at runtime! Both the Node.js backend (`server/index.js`) and client/Android offline fallback (`src/lib/results-store.js`) evaluate all **14 biomarkers across 4 layers**:
 
 | Layer | Biomarker Keys |
 | :--- | :--- |
@@ -35,14 +36,47 @@ Both the Node.js backend (`server/index.js`) and client fallback (`src/lib/resul
 | **Genomics** | `hla_dr` *(inverse weight — low HLA-DR signals immunoparalysis)*, `tlr4_expr` |
 | **Metabolomics** | `lactic_acid_met`, `kynurenine` |
 
+#### How It Works
+1. **Training (`ml/train_model.js`):**
+   - Uses a deterministic 80/20 stratified train/test split (`seed = 42`, `n = 1,600` train / `n = 400` test).
+   - Fits per-feature mean/std scalers on the **training split only** (missing values are mean-imputed as `z = 0`).
+   - Trains class-weighted L2-regularized Logistic Regression via Adam (`epochs = 450`, `lr = 0.08`, `l2 = 0.04`).
+   - Exports compact JSON + JS artifacts to [`src/lib/ml-model-artifact.json`](src/lib/ml-model-artifact.json) and [`src/lib/ml-model-artifact.js`](src/lib/ml-model-artifact.js).
+2. **Inference & Exact Linear SHAP (`src/lib/ml-engine.js`):**
+   - For every patient record, computes both `baseline = scoreRecord(record)` and `ml = predictWithML(record)`.
+   - Exact per-biomarker SHAP attribution in log-odds space: $\phi_j(x) = w_j \cdot \text{clamp}((x_j - \mu_j)/\sigma_j, -5, 5)$.
+   - Positive SHAP values push sepsis risk higher; negative values push sepsis risk lower.
+   - Outputs `comparison: { agreement, probabilityDelta, baseline, ml }` so the UI shows both models side-by-side.
+3. **Held-Out Test Evaluation (`n = 400`, default calibrated synthetic Sepsis-3 cohort with 6% missingness):**
+
+| Metric | Trained ML Model (`ml-logreg-v1`) | Baseline Formula (`baseline-formula-v1`) |
+| :--- | :---: | :---: |
+| **AUC-ROC** | **0.9725** | 0.9656 |
+| **Accuracy** | **90.5%** | 43.0% |
+| **Precision** | **89.1%** | 38.9% |
+| **Recall (Sensitivity)** | 84.1% | 100.0% |
+| **Specificity** | **94.1%** | 10.6% |
+| **F1-Score** | **0.8652** | 0.5598 |
+| **Brier Score** *(lower is better)* | **0.0669** | 0.5135 |
+
+> **Confusion Matrix (ML, `n = 400`):** `TN = 240`, `FP = 15`, `FN = 23`, `TP = 122`.
+>
+> **Dataset Disclosure:** Default metrics above are measured on a calibrated **synthetic** Sepsis-3 multi-omics cohort ([`ml/sepsis_training_data.csv`](ml/sepsis_training_data.csv)). You can retrain anytime on a **real labeled PhysioNet/CinC or hospital CSV** with one command:
+> ```bash
+> npm run ml:train -- path/to/your_labeled_dataset.csv
+> ```
+> The CSV must include a binary label column (`sepsis`, `SepsisLabel`, `label`, `target`, or `outcome`) and any subset of the 14 biomarker columns.
+
 ### 3. Node.js Server + Supabase Database (`server/` & `supabase/schema.sql`)
 * `GET /health` — reports API status and checks Supabase database connectivity.
+* `GET /api/v1/model/info` — returns active ML model metadata, held-out test metrics, confusion matrix, global SHAP importance, and baseline comparison.
 * `POST /api/v1/auth/signup` — creates a user in Supabase Auth and syncs `public.users`.
 * `POST /api/v1/auth/login` — signs in via Supabase Auth and returns access/refresh tokens.
 * `GET /api/v1/auth/me` — verifies the Bearer token and returns the active user profile.
 * `GET /api/v1/predictions` — loads the authenticated user's saved predictions from Supabase `public.predictions`.
-* `POST /api/v1/predictions/batch` — scores 1–500 patient records and persists them to `public.predictions`.
+* `POST /api/v1/predictions/batch` — scores 1–500 patient records with both Baseline + Trained ML (`hybrid-baseline-ml-v1`) and persists them to `public.predictions`.
 * `DELETE /api/v1/predictions` — clears the authenticated user's saved predictions from Supabase.
+* `GET /api/v1/admin/overview`, `GET/PATCH/DELETE /api/v1/admin/users/:id` — admin-only user management endpoints.
 
 ---
 
@@ -88,6 +122,12 @@ Requires **Node.js** (v20+ / v22+ recommended) and **npm**:
 npm install
 ```
 
+Run **both backend + frontend together** with one command:
+```bash
+npm run dev:full
+```
+
+Or run them separately:
 Run the **Node.js API server** (Terminal 1):
 ```bash
 npm run server
@@ -98,11 +138,21 @@ Run the **Vite frontend** (Terminal 2, opens at `http://127.0.0.1:5173`):
 npm run dev
 ```
 
+Retrain the **ML model** (regenerates `src/lib/ml-model-artifact.json` & `.js`):
+```bash
+npm run ml:train                               # default calibrated synthetic cohort
+npm run ml:train -- path/to/physionet.csv      # custom labeled CSV
+```
+
 Other scripts:
 * `npm run build` — production Vite build into `dist/`
 * `npm run preview` — preview `dist/` locally
 * `npm run lint` — run ESLint
 * `npm run format` — format with Prettier
+* `npm run test:selenium` — 329 web E2E tests + Excel report
+* `npm run test:appium` — 318 mobile E2E tests + Excel report
+* `npm run test:security` — SAST/DAST security audit + reports
+* `npm run test:load` — 100 VUs × 60s baseline load test + Excel report
 
 ---
 
@@ -133,6 +183,9 @@ cd android
 .
 ├── .github/workflows/build-apk.yml   # CI workflow to build Android Debug APK
 ├── android/                          # Capacitor Android native project
+├── ml/
+│   ├── train_model.js                # Offline L2 Logistic Regression trainer & evaluator
+│   └── sepsis_training_data.csv      # Default synthetic Sepsis-3 training cohort (2,000 rows)
 ├── public/                           # Static PWA icons and manifest.json
 ├── server/
 │   ├── env.js                        # .env loader and Supabase config validation
@@ -141,14 +194,18 @@ cd android
 ├── src/
 │   ├── assets/hero-omics.jpg         # Hero artwork
 │   ├── components/
-│   │   ├── Header.jsx                # Nav bar with Login / Sign Up / Sign Out
+│   │   ├── Header.jsx                # Nav bar with Login / Sign Up / Sign Out / Admin
+│   │   ├── ModelComparisonPanel.jsx  # Baseline vs. ML comparison, SHAP & test metrics UI
 │   │   └── ProtectedRoute.jsx        # Redirects unauthenticated users to /login
 │   ├── lib/
 │   │   ├── api.js                    # API client & local session helper
 │   │   ├── benchmark-data.js         # Built-in PhysioNet 2019 & MIMIC-IV cohorts
 │   │   ├── download.js               # Web + Capacitor native file export/share
+│   │   ├── ml-engine.js              # Trained ML inference, exact SHAP & comparison helper
+│   │   ├── ml-model-artifact.js      # Generated ML weights, scaler & metrics (ES module)
+│   │   ├── ml-model-artifact.json    # Generated ML weights, scaler & metrics (JSON)
 │   │   ├── results-store.js          # Backend-first prediction store + cache fallback
-│   │   └── sepsis-model.js           # 14-biomarker multi-omics scoring engine
+│   │   └── sepsis-model.js           # 14-biomarker baseline scoring engine
 │   ├── routes/
 │   │   ├── __root.jsx
 │   │   ├── index.jsx                 # Home / landing page

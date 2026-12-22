@@ -1,0 +1,405 @@
+{
+  "modelVersion": "ml-logreg-v1",
+  "algorithm": "L2-Regularized Logistic Regression (Exact Linear SHAP)",
+  "trainedAt": "2026-12-22T09:23:57.193Z",
+  "seed": 42,
+  "datasetSource": "Calibrated Synthetic Sepsis-3 Multi-Omics Cohort (2,000 records, 8% noise/overlap, ~6% missingness)",
+  "isSyntheticDefault": true,
+  "features": [
+    "lactate",
+    "crp",
+    "procalcitonin",
+    "il6",
+    "wbc",
+    "heart_rate",
+    "resp_rate",
+    "temperature",
+    "sbp",
+    "tnf_alpha",
+    "hla_dr",
+    "tlr4_expr",
+    "lactic_acid_met",
+    "kynurenine"
+  ],
+  "sampleCounts": {
+    "total": 2000,
+    "train": 1600,
+    "test": 400,
+    "positiveTotal": 723,
+    "negativeTotal": 1277,
+    "testPositive": 145,
+    "testNegative": 255
+  },
+  "scaler": {
+    "means": {
+      "lactate": 2.737664,
+      "crp": 64.113116,
+      "procalcitonin": 2.90957,
+      "il6": 57.755425,
+      "wbc": 13.390889,
+      "heart_rate": 96.735408,
+      "resp_rate": 21.438874,
+      "temperature": 37.793968,
+      "sbp": 107.20742,
+      "tnf_alpha": 17.744325,
+      "hla_dr": 62.312201,
+      "tlr4_expr": 1.535077,
+      "lactic_acid_met": 2.651375,
+      "kynurenine": 3.725269
+    },
+    "stds": {
+      "lactate": 1.711639,
+      "crp": 58.224658,
+      "procalcitonin": 2.759421,
+      "il6": 53.045983,
+      "wbc": 6.413973,
+      "heart_rate": 22.957782,
+      "resp_rate": 6.920958,
+      "temperature": 1.021753,
+      "sbp": 19.888049,
+      "tnf_alpha": 14.4769,
+      "hla_dr": 23.191916,
+      "tlr4_expr": 0.615893,
+      "lactic_acid_met": 1.590777,
+      "kynurenine": 2.050722
+    }
+  },
+  "weights": {
+    "lactate": 0.241449,
+    "crp": 0.293162,
+    "procalcitonin": 0.23917,
+    "il6": 0.271639,
+    "wbc": 0.293867,
+    "heart_rate": 0.245501,
+    "resp_rate": 0.30506,
+    "temperature": 0.168054,
+    "sbp": -0.257826,
+    "tnf_alpha": 0.249966,
+    "hla_dr": -0.251508,
+    "tlr4_expr": 0.370899,
+    "lactic_acid_met": 0.325466,
+    "kynurenine": 0.330488
+  },
+  "bias": -0.048666,
+  "expectedBaseValue": 0.4878,
+  "hyperparameters": {
+    "epochs": 450,
+    "learningRate": 0.08,
+    "l2Regularization": 0.04,
+    "optimizer": "Adam"
+  },
+  "metrics": {
+    "ml": {
+      "threshold": 0.5,
+      "aucRoc": 0.9725,
+      "accuracy": 0.905,
+      "precision": 0.8905,
+      "recall": 0.8414,
+      "specificity": 0.9412,
+      "f1Score": 0.8652,
+      "brierScore": 0.0669,
+      "confusionMatrix": {
+        "tp": 122,
+        "fp": 15,
+        "tn": 240,
+        "fn": 23
+      },
+      "rocCurve": [
+        {
+          "fpr": 0,
+          "tpr": 0
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.0069
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.1448
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.2828
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.4207
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.5586
+        },
+        {
+          "fpr": 0.0157,
+          "tpr": 0.669
+        },
+        {
+          "fpr": 0.0353,
+          "tpr": 0.7724
+        },
+        {
+          "fpr": 0.0627,
+          "tpr": 0.8621
+        },
+        {
+          "fpr": 0.1176,
+          "tpr": 0.9034
+        },
+        {
+          "fpr": 0.1608,
+          "tpr": 0.9655
+        },
+        {
+          "fpr": 0.2275,
+          "tpr": 0.9862
+        },
+        {
+          "fpr": 0.298,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.3765,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.4549,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.5333,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.6118,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.6902,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.7686,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.8471,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.9255,
+          "tpr": 1
+        },
+        {
+          "fpr": 1,
+          "tpr": 1
+        }
+      ]
+    },
+    "baseline": {
+      "threshold": 0.5,
+      "aucRoc": 0.9656,
+      "accuracy": 0.43,
+      "precision": 0.3887,
+      "recall": 1,
+      "specificity": 0.1059,
+      "f1Score": 0.5598,
+      "brierScore": 0.5135,
+      "confusionMatrix": {
+        "tp": 145,
+        "fp": 228,
+        "tn": 27,
+        "fn": 0
+      },
+      "rocCurve": [
+        {
+          "fpr": 0,
+          "tpr": 0
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.0069
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.1448
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.2828
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.4207
+        },
+        {
+          "fpr": 0,
+          "tpr": 0.5586
+        },
+        {
+          "fpr": 0.0118,
+          "tpr": 0.6759
+        },
+        {
+          "fpr": 0.0431,
+          "tpr": 0.7586
+        },
+        {
+          "fpr": 0.0745,
+          "tpr": 0.8414
+        },
+        {
+          "fpr": 0.1176,
+          "tpr": 0.9034
+        },
+        {
+          "fpr": 0.1647,
+          "tpr": 0.9586
+        },
+        {
+          "fpr": 0.2353,
+          "tpr": 0.9724
+        },
+        {
+          "fpr": 0.3098,
+          "tpr": 0.9793
+        },
+        {
+          "fpr": 0.3843,
+          "tpr": 0.9862
+        },
+        {
+          "fpr": 0.4549,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.5333,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.6118,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.6902,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.7686,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.8471,
+          "tpr": 1
+        },
+        {
+          "fpr": 0.9255,
+          "tpr": 1
+        },
+        {
+          "fpr": 1,
+          "tpr": 1
+        }
+      ]
+    }
+  },
+  "globalShap": [
+    {
+      "key": "tlr4_expr",
+      "label": "TLR4 Gene Expression",
+      "category": "Genomics",
+      "weight": 0.370899,
+      "meanAbsShap": 0.2956
+    },
+    {
+      "key": "kynurenine",
+      "label": "Kynurenine",
+      "category": "Metabolomics",
+      "weight": 0.330488,
+      "meanAbsShap": 0.2539
+    },
+    {
+      "key": "lactic_acid_met",
+      "label": "Lactic Acid (metab.)",
+      "category": "Metabolomics",
+      "weight": 0.325466,
+      "meanAbsShap": 0.2482
+    },
+    {
+      "key": "resp_rate",
+      "label": "Respiratory Rate",
+      "category": "Clinical",
+      "weight": 0.30506,
+      "meanAbsShap": 0.2457
+    },
+    {
+      "key": "wbc",
+      "label": "WBC Count (10⁹/L)",
+      "category": "Clinical",
+      "weight": 0.293867,
+      "meanAbsShap": 0.2356
+    },
+    {
+      "key": "crp",
+      "label": "C-Reactive Protein",
+      "category": "Proteomics",
+      "weight": 0.293162,
+      "meanAbsShap": 0.2324
+    },
+    {
+      "key": "il6",
+      "label": "Interleukin-6",
+      "category": "Proteomics",
+      "weight": 0.271639,
+      "meanAbsShap": 0.2131
+    },
+    {
+      "key": "tnf_alpha",
+      "label": "TNF-α",
+      "category": "Proteomics",
+      "weight": 0.249966,
+      "meanAbsShap": 0.2044
+    },
+    {
+      "key": "hla_dr",
+      "label": "HLA-DR Expression",
+      "category": "Genomics",
+      "weight": -0.251508,
+      "meanAbsShap": 0.1963
+    },
+    {
+      "key": "sbp",
+      "label": "Systolic BP (mmHg)",
+      "category": "Clinical",
+      "weight": -0.257826,
+      "meanAbsShap": 0.1916
+    },
+    {
+      "key": "lactate",
+      "label": "Lactate (mmol/L)",
+      "category": "Clinical",
+      "weight": 0.241449,
+      "meanAbsShap": 0.1855
+    },
+    {
+      "key": "heart_rate",
+      "label": "Heart Rate (bpm)",
+      "category": "Clinical",
+      "weight": 0.245501,
+      "meanAbsShap": 0.1806
+    },
+    {
+      "key": "procalcitonin",
+      "label": "Procalcitonin",
+      "category": "Proteomics",
+      "weight": 0.23917,
+      "meanAbsShap": 0.1799
+    },
+    {
+      "key": "temperature",
+      "label": "Temperature (°C)",
+      "category": "Clinical",
+      "weight": 0.168054,
+      "meanAbsShap": 0.1253
+    }
+  ]
+}

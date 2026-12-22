@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
-import { scoreRecord } from "../src/lib/sepsis-model.js";
+import { getModelInfo, scoreRecordWithComparison } from "../src/lib/ml-engine.js";
 import { config, isSupabaseConfigured } from "./env.js";
 import { getSupabaseAdmin, getSupabasePublic } from "./supabase.js";
 import {
@@ -228,6 +228,13 @@ app.get("/api/v1/openapi.json", (_req, res) => {
   } catch {
     return errorResponse(res, 404, "not_found", "OpenAPI specification not found.");
   }
+});
+
+app.get("/api/v1/model/info", (_req, res) => {
+  return res.json({
+    success: true,
+    data: getModelInfo(),
+  });
 });
 
 app.get("/health", async (_req, res) => {
@@ -459,12 +466,12 @@ app.post("/api/v1/predictions/batch", requireDatabase, requireAuth, apiRateLimit
     const patientIdentifier = String(
       safeRecord.patient_id || safeRecord.id || `Patient ${idx + 1}`,
     );
-    const result = scoreRecord(safeRecord);
+    const result = scoreRecordWithComparison(safeRecord);
     return {
       patient_identifier: patientIdentifier,
       record: safeRecord,
       result,
-      model_version: "multi-omics-v1",
+      model_version: "hybrid-baseline-ml-v1",
       created_by: req.user.id,
     };
   });
